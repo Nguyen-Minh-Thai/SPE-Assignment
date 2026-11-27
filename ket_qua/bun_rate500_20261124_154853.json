@@ -1,0 +1,56 @@
+{
+  "plan": {
+    "runtime": "bun",
+    "ten": "Bun 1.2",
+    "port": 8002,
+    "url": "http://127.0.0.1:8002/work",
+    "rate": 500,
+    "requests": 10000,
+    "connections": 500,
+    "expected_duration_s": 20.0,
+    "server_cores": [
+      0,
+      1,
+      2
+    ],
+    "load_cores": [
+      3,
+      4,
+      5
+    ],
+    "env": {
+      "CPU_ITERS": 2000,
+      "IO_MS": 20,
+      "PAYLOAD": 1024
+    }
+  },
+  "s_cpu": {
+    "s_cpu_ms": 1.55,
+    "cpu_s": 0.9299999999999999,
+    "n": 600,
+    "wall_s": 13.440757321999627,
+    "median_light_ms": 22.144286999719043
+  },
+  "load": {
+    "url": "http://127.0.0.1:8002/work",
+    "rate_target": 500,
+    "requests": 10000,
+    "ok": 10000,
+    "errors": 0,
+    "throughput_rps": 499.38882098010885,
+    "latency_ms": {
+      "mean": 22.07019688555607,
+      "median": 22.008820000000924,
+      "p95": 23.144948000000113,
+      "p99": 23.774402999999438,
+      "max": 27.094708999999966
+    },
+    "duration_s": 20.023710675000004
+  },
+  "resources": {
+    "cpu_percent_mean": 32.11578947368421,
+    "rss_mb_max": 66.69140625,
+    "ctx_switches_per_s": 844.8333333333334,
+    "samples": 19
+  }
+}

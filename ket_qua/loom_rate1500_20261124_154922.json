@@ -1,0 +1,56 @@
+{
+  "plan": {
+    "runtime": "loom",
+    "ten": "Java Spring Loom 8",
+    "port": 8004,
+    "url": "http://127.0.0.1:8004/work",
+    "rate": 1500,
+    "requests": 10000,
+    "connections": 500,
+    "expected_duration_s": 6.7,
+    "server_cores": [
+      0,
+      1,
+      2
+    ],
+    "load_cores": [
+      3,
+      4,
+      5
+    ],
+    "env": {
+      "CPU_ITERS": 2000,
+      "IO_MS": 20,
+      "PAYLOAD": 1024
+    }
+  },
+  "s_cpu": {
+    "s_cpu_ms": 4.033333333333333,
+    "cpu_s": 2.42,
+    "n": 600,
+    "wall_s": 14.46186660999956,
+    "median_light_ms": 24.05263000036939
+  },
+  "load": {
+    "url": "http://127.0.0.1:8004/work",
+    "rate_target": 1500,
+    "requests": 10000,
+    "ok": 10000,
+    "errors": 0,
+    "throughput_rps": 1494.6660740082232,
+    "latency_ms": {
+      "mean": 22.785582229666904,
+      "median": 22.512666333333982,
+      "p95": 25.004808333333585,
+      "p99": 28.04358133333335,
+      "max": 42.346510999999964
+    },
+    "duration_s": 6.691487487000001
+  },
+  "resources": {
+    "cpu_percent_mean": 145.29999999999998,
+    "rss_mb_max": 414.6015625,
+    "ctx_switches_per_s": 0.0,
+    "samples": 6
+  }
+}

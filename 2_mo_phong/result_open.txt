@@ -1,0 +1,8 @@
+150000 request mỗi lần chạy (bỏ 10% đầu), 3 lần lặp, D_io = 20 ms, S_cpu theo bảng RUNTIMES
+
+Node.js 22         ρ=0.50 λ=500/s       X=   499.3±  1.9 req/s  R= 21.95±0.02 ms  trung vị= 15.92 ms  99% ≤  94.26 ms  chờ CPU=  0.99 ms  U_cpu=0.498  |  mô phỏng 35,473 req/s thực, 106,418 sự kiện/s, 12.7 s
+Node.js 22         ρ=0.85 λ=850/s       X=   848.6±  3.2 req/s  R= 26.53±0.14 ms  trung vị= 21.01 ms  99% ≤  99.93 ms  chờ CPU=  5.57 ms  U_cpu=0.846  |  mô phỏng 33,058 req/s thực, 99,175 sự kiện/s, 13.6 s
+Bun 1.2            ρ=0.50 λ=500/s       X=   499.3±  1.9 req/s  R= 21.95±0.02 ms  trung vị= 15.92 ms  99% ≤  94.26 ms  chờ CPU=  0.99 ms  U_cpu=0.498  |  mô phỏng 35,810 req/s thực, 107,429 sự kiện/s, 12.6 s
+Bun 1.2            ρ=0.85 λ=850/s       X=   848.6±  3.2 req/s  R= 26.53±0.14 ms  trung vị= 21.01 ms  99% ≤  99.93 ms  chờ CPU=  5.57 ms  U_cpu=0.846  |  mô phỏng 33,218 req/s thực, 99,653 sự kiện/s, 13.5 s
+Java Spring Loom 8 ρ=0.50 λ=4000/s      X=  3982.3± 19.0 req/s  R= 20.98±0.05 ms  trung vị= 14.87 ms  99% ≤  93.36 ms  chờ CPU=  0.01 ms  U_cpu=0.496  |  mô phỏng 35,184 req/s thực, 105,552 sự kiện/s, 12.8 s
+Java Spring Loom 8 ρ=0.85 λ=6800/s      X=  6757.5± 29.7 req/s  R= 21.42±0.04 ms  trung vị= 15.30 ms  99% ≤  93.43 ms  chờ CPU=  0.48 ms  U_cpu=0.843  |  mô phỏng 33,084 req/s thực, 99,253 sự kiện/s, 13.6 s

@@ -1,0 +1,4 @@
+﻿runtime,X_max lý thuyết,X mô phỏng,X đo thật
+Node.js 22,1000.0,843.47,199.89
+Bun 1.2,1000.0,843.47,499.39
+Java Spring Loom 8,8000.0,6752.99,1494.67

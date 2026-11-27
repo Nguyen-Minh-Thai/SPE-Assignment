@@ -1,0 +1,363 @@
+# ============================================================================
+#  ĐIỀU KHIỂN ĐẦU RA – sửa file này để đổi tên cột, câu chữ, công thức,
+#  thêm / xóa / ẩn cột cho cả MÔ PHỎNG và ĐO THẬT. Không cần sửa code Python.
+#
+#  Mỗi cột:  ten        = chữ in ra trước giá trị
+#            bieu_thuc  = công thức tính giá trị (dùng các biến liệt kê ở từng mục)
+#            don_vi     = chữ in sau giá trị (có thể để "")
+#            dinh_dang  = kiểu số: ".2f" (2 số lẻ), ".0f", ",.0f" (có dấu phẩy nghìn), ".3f", "g"
+#            sai_so     = (tuỳ chọn) công thức phần ± đi kèm
+#            bat        = true / false  (false: ẩn cột nhưng vẫn giữ cấu hình)
+#            ten_csv    = (tuỳ chọn) tên cột trong file .csv
+#  Thêm cột: chép một khối [[...cot]] và sửa.  Xóa cột: xóa khối hoặc đặt bat = false.
+#  Kiểm tra sau khi sửa:  python 0_dieu_khien/dau_ra.py --kiem-tra
+#
+#  Hàm dùng được trong công thức: abs min max round sqrt log exp pow,
+#  erlang_c(c, a), R_ly_thuyet(cpu, S_cpu, lam, D_io), X_toi_da(cpu, S_cpu, N, D_io)
+#  (các hàm này lấy từ 3_tinh_toan/cong_thuc.py). Giá trị None in ra là "-".
+# ============================================================================
+
+[chung]
+gia_tri_trong = "-"          # chữ in khi không có giá trị
+ngan_cach = "  "             # ký tự giữa các cột
+xuat_csv = true              # ghi thêm bảng kết quả .csv vào ket_qua/
+
+# ----------------------------------------------------------------------------
+# 3 MÔ HÌNH – đổi tên hiển thị, bật/tắt, tham số. Khoá [runtime.node|bun|loom] giữ nguyên.
+#   ten   = tên in ra       bat  = false: bỏ qua mô hình này khi chạy "all"
+#   cpu   = số kênh CPU (Node.js/Bun 1 tiến trình = 1; Loom = số carrier thread)
+#   S_cpu = thời gian CPU mỗi request (GIÂY) – thay bằng số đo thật (ms / 1000)
+#   rate  = tốc độ bắn khi ĐO THẬT (request/giây)
+# ----------------------------------------------------------------------------
+[runtime.node]
+ten = "Node.js 22"
+bat = true
+cpu = 1
+S_cpu = 0.0010
+rate = 200
+
+[runtime.bun]
+ten = "Bun 1.2"
+bat = true
+cpu = 1
+S_cpu = 0.0010
+rate = 500
+
+[runtime.loom]
+ten = "Java Spring Loom 8"
+bat = true
+cpu = 8
+S_cpu = 0.0010
+rate = 1500
+
+# ----------------------------------------------------------------------------
+# MÁY CHẠY (Acer Nitro, Lenovo LOQ, ASUS TUF...). "tu_dong" = chia đôi số nhân logic.
+# Laptop Intel có nhân P và E: có thể ghi tay, ví dụ server_cores = "0-3", load_cores = "4-7".
+# ----------------------------------------------------------------------------
+[may]
+server_cores = "tu_dong"
+load_cores = "tu_dong"
+
+# ----------------------------------------------------------------------------
+# THAM SỐ MẶC ĐỊNH KHI CHẠY QUA chay.py (dòng lệnh vẫn ghi đè được)
+# ----------------------------------------------------------------------------
+[tham_so]
+requests = 10000             # tối đa 10 000
+rho = [0.5, 0.85]            # mức tải cho mô phỏng và tính toán
+reps = 3                     # số lần lặp mô phỏng
+D_io = 0.020                 # thời gian chờ I/O (giây)
+closed = 0                   # >0: tải đóng N kết nối (mô phỏng, tính toán)
+connections = 500            # đo thật: số kết nối tối đa của máy phát tải (<= 10 000)
+cpu_iters = 2000             # đo thật: công việc CPU mỗi request
+payload = 1024               # đo thật: số byte JSON trả về
+
+# ----------------------------------------------------------------------------
+# TÍNH TOÁN (3_tinh_toan/tinh_toan.py) – chỉ dùng công thức, không mô phỏng
+# Biến: runtime cpu S_cpu D_io tai rho lam N R_lt X_max P_cho U_lt
+# ----------------------------------------------------------------------------
+[tinh_toan]
+tieu_de = "TÍNH TOÁN LÝ THUYẾT: chờ I/O = {D_io_ms} ms"
+
+[tinh_toan.cong_thuc]
+Wq_lt = "R_lt - S_cpu - D_io if R_lt else None"
+
+[[tinh_toan.cot]]
+ten = ""
+ten_csv = "runtime"
+bieu_thuc = "runtime"
+dinh_dang = "<18"
+
+[[tinh_toan.cot]]
+ten = ""
+ten_csv = "tải"
+bieu_thuc = "tai"
+dinh_dang = "<18"
+
+[[tinh_toan.cot]]
+ten = "U="
+bieu_thuc = "U_lt"
+dinh_dang = ".3f"
+
+[[tinh_toan.cot]]
+ten = "P(chờ CPU)="
+bieu_thuc = "P_cho"
+dinh_dang = ".3f"
+
+[[tinh_toan.cot]]
+ten = "chờ CPU="
+bieu_thuc = "Wq_lt * 1000 if Wq_lt is not None else None"
+don_vi = "ms"
+dinh_dang = ".3f"
+
+[[tinh_toan.cot]]
+ten = "R_lt="
+bieu_thuc = "R_lt * 1000 if R_lt else None"
+don_vi = "ms"
+dinh_dang = ".2f"
+
+[[tinh_toan.cot]]
+ten = "X_max="
+bieu_thuc = "X_max"
+don_vi = "req/s"
+dinh_dang = ".0f"
+
+# ----------------------------------------------------------------------------
+# MÔ PHỎNG (2_mo_phong/run_compare.py)
+# Biến: runtime cpu S_cpu D_io tai rho lam N requests reps
+#       X hX R hR trung_vi r99 W_cpu U_cpu tong_request thoi_gian_thuc
+#       R_lt X_max   (từ 3_tinh_toan/cong_thuc.py, None nếu tắt hoặc không ổn định)
+#       Đơn vị gốc: thời gian = giây, X = request/giây
+# ----------------------------------------------------------------------------
+[mo_phong]
+tieu_de = "MÔ PHỎNG: {requests} request mỗi lần chạy (bỏ 10% đầu), {reps} lần lặp, chờ I/O = {D_io_ms} ms"
+
+[mo_phong.cong_thuc]           # công thức phụ, tính trước các cột, dùng lại được bên dưới
+R_ms = "R * 1000"
+sai_lech_R = "abs(R - R_lt) / R_lt * 100 if R_lt else None"
+
+[[mo_phong.cot]]
+ten = ""
+ten_csv = "runtime"
+bieu_thuc = "runtime"
+dinh_dang = "<18"
+
+[[mo_phong.cot]]
+ten = ""
+ten_csv = "tải"
+bieu_thuc = "tai"
+dinh_dang = "<18"
+
+[[mo_phong.cot]]
+ten = "X="
+bieu_thuc = "X"
+sai_so = "hX"
+don_vi = "req/s"
+dinh_dang = "8.1f"
+
+[[mo_phong.cot]]
+ten = "R="
+bieu_thuc = "R_ms"
+sai_so = "hR * 1000"
+don_vi = "ms"
+dinh_dang = "6.2f"
+
+[[mo_phong.cot]]
+ten = "trung vị="
+bieu_thuc = "trung_vi * 1000"
+don_vi = "ms"
+dinh_dang = "6.2f"
+
+[[mo_phong.cot]]
+ten = "99% ≤"
+bieu_thuc = "r99 * 1000"
+don_vi = "ms"
+dinh_dang = "6.2f"
+
+[[mo_phong.cot]]
+ten = "chờ CPU="
+bieu_thuc = "W_cpu * 1000"
+don_vi = "ms"
+dinh_dang = "6.2f"
+
+[[mo_phong.cot]]
+ten = "U_cpu="
+bieu_thuc = "U_cpu"
+dinh_dang = ".3f"
+
+[[mo_phong.cot]]
+ten = "R_lt="
+bieu_thuc = "R_lt * 1000 if R_lt else None"
+don_vi = "ms"
+dinh_dang = ".2f"
+
+[[mo_phong.cot]]
+ten = "lệch R="
+bieu_thuc = "sai_lech_R"
+don_vi = "%"
+dinh_dang = ".1f"
+
+[[mo_phong.cot]]
+ten = "X_max="
+bieu_thuc = "X_max"
+dinh_dang = ".0f"
+
+[[mo_phong.cot]]
+ten = "| tốc độ chạy"
+bieu_thuc = "tong_request / thoi_gian_thuc"
+don_vi = "req/s thực"
+dinh_dang = ",.0f"
+bat = false
+
+# ----------------------------------------------------------------------------
+# ĐO THẬT (1_do_that/run_bench.py)
+# Biến: runtime rate requests ok errors X mean median p95 p99 max duration_s
+#       S_cpu_ms cpu_percent rss_mb ctx_per_s connections
+#       Đơn vị gốc: độ trễ = ms, X = request/giây
+# ----------------------------------------------------------------------------
+[do_that]
+tieu_de = "ĐO THẬT {runtime}: {requests} request, mục tiêu {rate:g} req/s"
+
+[do_that.cong_thuc]
+ti_le_ok = "ok / requests * 100"
+U_uoc_luong = "X * S_cpu_ms / 1000"
+
+[[do_that.cot]]
+ten = "X ="
+bieu_thuc = "X"
+don_vi = "req/s"
+dinh_dang = ".2f"
+
+[[do_that.cot]]
+ten = "thành công"
+bieu_thuc = "ti_le_ok"
+don_vi = "%"
+dinh_dang = ".1f"
+
+[[do_that.cot]]
+ten = "lỗi"
+bieu_thuc = "errors"
+dinh_dang = "d"
+
+[[do_that.cot]]
+ten = "trung bình"
+bieu_thuc = "mean"
+don_vi = "ms"
+dinh_dang = ".2f"
+
+[[do_that.cot]]
+ten = "trung vị"
+bieu_thuc = "median"
+don_vi = "ms"
+dinh_dang = ".2f"
+
+[[do_that.cot]]
+ten = "99% ≤"
+bieu_thuc = "p99"
+don_vi = "ms"
+dinh_dang = ".2f"
+
+[[do_that.cot]]
+ten = "S_cpu"
+bieu_thuc = "S_cpu_ms"
+don_vi = "ms"
+dinh_dang = ".3f"
+
+[[do_that.cot]]
+ten = "CPU"
+bieu_thuc = "cpu_percent"
+don_vi = "%"
+dinh_dang = ".1f"
+
+[[do_that.cot]]
+ten = "RAM tối đa"
+bieu_thuc = "rss_mb"
+don_vi = "MB"
+dinh_dang = ".1f"
+
+[[do_that.cot]]
+ten = "U ước lượng"
+bieu_thuc = "U_uoc_luong"
+dinh_dang = ".3f"
+bat = false
+
+# ============================ ẢNH (biểu đồ) ============================
+# Mỗi khối [[<phần>.anh]] = 1 ảnh .png. Thêm khối = thêm ảnh, xoá khối hoặc bat = false = bỏ ảnh.
+#   ten_file : tên ảnh; nếu trùng với ảnh đã có -> tự thêm _2, _3 ...
+#   loai     : "cot" (biểu đồ cột) hoặc "duong" (đường)
+#   x, y     : biểu thức (giống cột bảng); nhom: biểu thức chia màu (mỗi giá trị = 1 đường/màu)
+#   tieu_de, truc_x, truc_y : câu chữ trên ảnh
+
+[[tinh_toan.anh]]
+ten_file = "tinh_toan_R.png"
+loai = "duong"
+tieu_de = "R lý thuyết theo mức tải"
+x = "rho"
+y = "R_lt * 1000 if R_lt else None"
+nhom = "runtime"
+truc_x = "ρ (mức bận CPU)"
+truc_y = "R_lt (ms)"
+
+[[tinh_toan.anh]]
+ten_file = "tinh_toan_Xmax.png"
+loai = "cot"
+tieu_de = "Thông lượng tối đa lý thuyết"
+x = "runtime"
+y = "X_max"
+truc_y = "X_max (req/s)"
+
+[[mo_phong.anh]]
+ten_file = "mo_phong_R.png"
+loai = "cot"
+tieu_de = "Thời gian phản hồi: mô phỏng"
+x = "runtime"
+y = "R * 1000"
+nhom = "tai"
+truc_y = "R (ms)"
+
+[[mo_phong.anh]]
+ten_file = "mo_phong_X.png"
+loai = "cot"
+tieu_de = "Thông lượng: mô phỏng"
+x = "runtime"
+y = "X"
+nhom = "tai"
+truc_y = "X (req/s)"
+
+[[do_that.anh]]
+ten_file = "do_that_do_tre.png"
+loai = "cot"
+tieu_de = "Độ trễ đo thật"
+x = "runtime"
+y = "p99"
+truc_y = "99% ≤ (ms)"
+
+
+# ======================= SO SÁNH 3 MÔ HÌNH (req/s) =======================
+# chay.py gom kết quả của lần chạy -> 1 file CSV + 1 ảnh so sánh Node.js / Bun / Java Spring Loom.
+#   Mỗi khối [[so_sanh.nguon]] = 1 cột trong CSV và 1 màu trong ảnh.
+#   phan: tinh_toan | mo_phong | do_that ; y: biểu thức trên biến của phần đó ; gop: max | min | tb
+#   Phần nào không chạy thì cột đó để trống. Trùng tên file -> _2, _3 ...
+[so_sanh]
+bat = true
+ten_file = "so_sanh_req_s.png"
+ten_csv = "so_sanh_req_s.csv"
+tieu_de = "So sánh thông lượng (req/s): Node.js – Bun – Java Spring Loom"
+truc_y = "req/s"
+
+[[so_sanh.nguon]]
+phan = "tinh_toan"
+nhan = "X_max lý thuyết"
+y = "X_max"
+gop = "max"
+
+[[so_sanh.nguon]]
+phan = "mo_phong"
+nhan = "X mô phỏng"
+y = "X"
+gop = "max"
+
+[[so_sanh.nguon]]
+phan = "do_that"
+nhan = "X đo thật"
+y = "X"
+gop = "max"
