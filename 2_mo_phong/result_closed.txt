@@ -1,5 +1,0 @@
-150000 request mỗi lần chạy (bỏ 10% đầu), 3 lần lặp, D_io = 20 ms, S_cpu theo bảng RUNTIMES
-
-Node.js 22         N=100                X=  1001.8±  1.9 req/s  R= 99.76±0.23 ms  trung vị= 95.42 ms  99% ≤ 174.42 ms  chờ CPU= 78.79 ms  U_cpu=0.999  |  mô phỏng 59,487 req/s thực, 118,974 sự kiện/s, 7.6 s
-Bun 1.2            N=100                X=  1001.8±  1.9 req/s  R= 99.76±0.23 ms  trung vị= 95.42 ms  99% ≤ 174.42 ms  chờ CPU= 78.79 ms  U_cpu=0.999  |  mô phỏng 61,524 req/s thực, 123,047 sự kiện/s, 7.3 s
-Java Spring Loom 8 N=100                X=  4754.0±  8.7 req/s  R= 20.98±0.04 ms  trung vị= 14.86 ms  99% ≤  92.81 ms  chờ CPU=  0.03 ms  U_cpu=0.593  |  mô phỏng 65,572 req/s thực, 131,143 sự kiện/s, 6.9 s
